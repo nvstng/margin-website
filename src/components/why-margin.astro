@@ -22,7 +22,11 @@ const problems = [
       { title: 'Broker app', sub: 'today’s price' },
       { title: 'Watchlist', sub: 'stocks you follow' },
     ],
-    hub: { title: 'Margin', sub: 'reads each valuation at the latest price' },
+    hub: {
+      title: 'Margin',
+      sub: 'reads each valuation at the latest price',
+      replaces: ['A saved DCF per stock', 'The latest price', 'Your stock lists'],
+    },
     outcome: { title: 'Expected return', sub: 'beside Buy, Add, Reduce, Exit' },
     links: [
       { label: 'Tracking expected returns', href: '/guides/tracking-expected-returns-dashboard' },
@@ -58,11 +62,15 @@ const problems = [
     solution:
       'Margin records dividends a financial year at a time and counts each one as cash returned on its ex-date. The consistency check compares your tradebook with your demat holding, names the corporate action behind each gap and records it as a trade, so XIRR and tax are worked out from records that match what you hold.',
     sources: [
-      { title: 'Tradebook', sub: 'buys and sells' },
-      { title: 'Bank account', sub: 'dividends' },
-      { title: 'Corporate actions', sub: 'splits, bonuses, demergers' },
+      { title: 'Broker P&L', sub: 'no dividends or bonuses' },
+      { title: 'Bank statement', sub: 'dividends kept apart' },
+      { title: 'Corporate actions', sub: 'quantities fixed by hand' },
     ],
-    hub: { title: 'Margin', sub: 'consistency check' },
+    hub: {
+      title: 'Margin',
+      sub: 'consistency check',
+      replaces: ['Dividends by ex-date', 'Split and bonus trades', 'Tradebook vs demat'],
+    },
     outcome: { title: 'XIRR and tax', sub: 'from records that match' },
     links: [
       { label: 'The consistency check', href: '/guides/consistency-check' },
@@ -99,11 +107,15 @@ const problems = [
     solution:
       'In Margin you set only the assumptions for each year, and Margin computes sales, profit, cash flow, the discounted values, terminal value, intrinsic value and expected return. An automated test suite checks those calculations against worked numbers on every change to Margin.',
     sources: [
-      { title: 'Growth and margin', sub: 'per year' },
-      { title: 'Tax rate', sub: 'per year' },
-      { title: 'Cash conversion', sub: 'per year' },
+      { title: 'Excel projections', sub: 'a row of formulas a year' },
+      { title: 'Cell references', sub: 'one wrong cell spreads' },
+      { title: 'Manual checks', sub: 'nothing flags an error' },
     ],
-    hub: { title: 'Margin', sub: 'tested calculation' },
+    hub: {
+      title: 'Margin',
+      sub: 'tested calculation',
+      replaces: ['Assumptions you set', 'Computed cash flows', 'Tested calculations'],
+    },
     outcome: { title: 'Intrinsic value', sub: 'and expected return' },
     links: [
       { label: 'Using the DCF valuation grid', href: '/guides/dcf-valuation-grid' },
@@ -139,7 +151,11 @@ const mid = rows[1] + box.source.h / 2;
 const stack = { w: 340, h: 50, gap: 10, top: 24 };
 const stackEnd = stack.top + 3 * stack.h + 2 * stack.gap;
 const hubTop = stackEnd + 40;
-const outcomeTop = hubTop + 120;
+const bx = col.source + box.source.w;
+const bottom = rows[2] + box.source.h;
+const bracket = `M ${bx + 8} ${rows[0]} Q ${bx + 20} ${rows[0]} ${bx + 20} ${rows[0] + 12} L ${bx + 20} ${mid - 8} Q ${bx + 20} ${mid} ${bx + 30} ${mid} Q ${bx + 20} ${mid} ${bx + 20} ${mid + 8} L ${bx + 20} ${bottom - 12} Q ${bx + 20} ${bottom} ${bx + 8} ${bottom}`;
+const mobileHubH = (p) => (p.hub.replaces ? 64 + p.hub.replaces.length * 34 : 80);
+const replaceRow = (ri) => 72 + ri * 54;
 ---
 
 <section class="py-24 lg:py-32 border-t border-border">
@@ -189,7 +205,9 @@ const outcomeTop = hubTop + 120;
                 viewBox="0 0 720 250"
                 class="hidden sm:block w-full font-sans"
                 role="img"
-                aria-label={`${p.sources.map((s) => s.title).join(', ')} come together in ${p.hub.title}, which gives you ${p.outcome.title.toLowerCase()} ${p.outcome.sub}.`}
+                aria-label={p.hub.replaces
+                  ? `${p.hub.title} replaces the ${p.sources.map((s) => s.title.toLowerCase()).join(', ')}, holding ${p.hub.replaces.join(', ').toLowerCase()} in one place, which gives you ${p.outcome.title.toLowerCase()} ${p.outcome.sub}.`
+                  : `${p.sources.map((s) => s.title).join(', ')} come together in ${p.hub.title}, which gives you ${p.outcome.title.toLowerCase()} ${p.outcome.sub}.`}
               >
                 <defs>
                   <marker id={`why-arrow-${p.id}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -200,29 +218,56 @@ const outcomeTop = hubTop + 120;
                   </marker>
                 </defs>
 
-                <text x={col.source} y="12" class="fill-muted text-[11px] tracking-[0.2em] uppercase">Where it lives today</text>
+                <text x={col.source} y="12" class="fill-muted text-[11px] tracking-[0.2em] uppercase">{p.hub.replaces ? 'What you juggle today' : 'Where it lives today'}</text>
+                {p.hub.replaces && <text x={col.hub} y="12" class="fill-gold-400 text-[11px] tracking-[0.2em] uppercase">Replaced by</text>}
                 <text x={col.outcome} y="12" class="fill-gold-400 text-[11px] tracking-[0.2em] uppercase">What you read</text>
 
                 {p.sources.map((s, si) => (
-                  <>
+                  <g opacity={p.hub.replaces ? 0.55 : undefined}>
                     <rect x={col.source} y={rows[si]} width={box.source.w} height={box.source.h} rx="10" class="fill-navy-700 stroke-navy-400" stroke-dasharray="4 4" />
-                    <text x={col.source + 16} y={rows[si] + 24} class="fill-cream text-[15px] font-semibold">{s.title}</text>
+                    <text x={col.source + 16} y={rows[si] + 24} class={`fill-cream text-[15px] font-semibold ${p.hub.replaces ? 'line-through' : ''}`}>{s.title}</text>
                     <text x={col.source + 16} y={rows[si] + 43} class="fill-muted text-[12px]">{s.sub}</text>
+                  </g>
+                ))}
+
+                {p.hub.replaces ? (
+                  <>
                     <path
-                      d={`M ${col.source + box.source.w} ${rows[si] + box.source.h / 2} C ${col.source + box.source.w + 45} ${rows[si] + box.source.h / 2}, ${col.hub - 45} ${mid}, ${col.hub - 2} ${mid}`}
+                      d={bracket}
                       class="stroke-muted"
                       fill="none"
                       stroke-width="1.5"
-                      marker-end={`url(#why-arrow-${p.id})`}
                     />
-                  </>
-                ))}
+                    <line x1={bx + 34} y1={mid} x2={col.hub - 2} y2={mid} class="stroke-gold-400" stroke-width="1.5" marker-end={`url(#why-arrow-gold-${p.id})`} />
 
-                <rect x={col.hub} y={mid - box.hub.h / 2} width={box.hub.w} height={box.hub.h} rx="12" class="fill-navy-600 stroke-gold-400" stroke-width="1.5" />
-                <text x={col.hub + box.hub.w / 2} y={mid - 6} text-anchor="middle" class="fill-cream text-[20px] font-display font-semibold">{p.hub.title}</text>
-                <foreignObject x={col.hub + 10} y={mid + 4} width={box.hub.w - 20} height="40">
-                  <p class="text-center text-[11.5px] leading-snug text-gold-300">{p.hub.sub}</p>
-                </foreignObject>
+                    <rect x={col.hub} y={rows[0]} width={box.hub.w} height={bottom - rows[0]} rx="12" class="fill-navy-600 stroke-gold-400" stroke-width="1.5" />
+                    <text x={col.hub + box.hub.w / 2} y={rows[0] + 32} text-anchor="middle" class="fill-cream text-[20px] font-display font-semibold">{p.hub.title}</text>
+                    {p.hub.replaces.map((item, ri) => (
+                      <>
+                        <rect x={col.hub + 10} y={replaceRow(ri)} width={box.hub.w - 20} height="44" rx="8" class="fill-navy-700 stroke-gold-400" stroke-opacity="0.4" />
+                        <text x={col.hub + box.hub.w / 2} y={replaceRow(ri) + 27} text-anchor="middle" class="fill-gold-300 text-[12px]">{item}</text>
+                      </>
+                    ))}
+                  </>
+                ) : (
+                  <>
+                    {p.sources.map((s, si) => (
+                      <path
+                        d={`M ${bx} ${rows[si] + box.source.h / 2} C ${bx + 45} ${rows[si] + box.source.h / 2}, ${col.hub - 45} ${mid}, ${col.hub - 2} ${mid}`}
+                        class="stroke-muted"
+                        fill="none"
+                        stroke-width="1.5"
+                        marker-end={`url(#why-arrow-${p.id})`}
+                      />
+                    ))}
+
+                    <rect x={col.hub} y={mid - box.hub.h / 2} width={box.hub.w} height={box.hub.h} rx="12" class="fill-navy-600 stroke-gold-400" stroke-width="1.5" />
+                    <text x={col.hub + box.hub.w / 2} y={mid - 6} text-anchor="middle" class="fill-cream text-[20px] font-display font-semibold">{p.hub.title}</text>
+                    <foreignObject x={col.hub + 10} y={mid + 4} width={box.hub.w - 20} height="40">
+                      <p class="text-center text-[11.5px] leading-snug text-gold-300">{p.hub.sub}</p>
+                    </foreignObject>
+                  </>
+                )}
 
                 <line x1={col.hub + box.hub.w} y1={mid} x2={col.outcome - 2} y2={mid} class="stroke-gold-400" stroke-width="1.5" marker-end={`url(#why-arrow-gold-${p.id})`} />
 
@@ -233,7 +278,7 @@ const outcomeTop = hubTop + 120;
                 </foreignObject>
               </svg>
               <svg
-                viewBox={`0 0 ${stack.w} ${outcomeTop + 82}`}
+                viewBox={`0 0 ${stack.w} ${hubTop + mobileHubH(p) + 122}`}
                 class="sm:hidden w-full font-sans"
                 aria-hidden="true"
               >
@@ -246,27 +291,37 @@ const outcomeTop = hubTop + 120;
                   </marker>
                 </defs>
 
-                <text x="1" y="12" class="fill-muted text-[11px] tracking-[0.2em] uppercase">Where it lives today</text>
+                <text x="1" y="12" class="fill-muted text-[11px] tracking-[0.2em] uppercase">{p.hub.replaces ? 'What you juggle today' : 'Where it lives today'}</text>
                 {p.sources.map((s, si) => (
-                  <>
+                  <g opacity={p.hub.replaces ? 0.55 : undefined}>
                     <rect x="1" y={stack.top + si * (stack.h + stack.gap)} width={stack.w - 2} height={stack.h} rx="10" class="fill-navy-700 stroke-navy-400" stroke-dasharray="4 4" />
-                    <text x="16" y={stack.top + si * (stack.h + stack.gap) + 22} class="fill-cream text-[15px] font-semibold">{s.title}</text>
+                    <text x="16" y={stack.top + si * (stack.h + stack.gap) + 22} class={`fill-cream text-[15px] font-semibold ${p.hub.replaces ? 'line-through' : ''}`}>{s.title}</text>
                     <text x="16" y={stack.top + si * (stack.h + stack.gap) + 40} class="fill-muted text-[12px]">{s.sub}</text>
-                  </>
+                  </g>
                 ))}
 
-                <line x1={stack.w / 2} y1={stackEnd + 4} x2={stack.w / 2} y2={hubTop - 2} class="stroke-muted" stroke-width="1.5" marker-end={`url(#why-arrow-m-${p.id})`} />
+                <line x1={stack.w / 2} y1={stackEnd + 4} x2={stack.w / 2} y2={hubTop - 2} class={p.hub.replaces ? 'stroke-gold-400' : 'stroke-muted'} stroke-width="1.5" marker-end={`url(#${p.hub.replaces ? 'why-arrow-gold-m' : 'why-arrow-m'}-${p.id})`} />
+                {p.hub.replaces && <text x={stack.w / 2 + 12} y={stackEnd + 26} class="fill-gold-400 text-[11px] tracking-[0.2em] uppercase">Replaced by</text>}
 
-                <rect x="40" y={hubTop} width={stack.w - 80} height="80" rx="12" class="fill-navy-600 stroke-gold-400" stroke-width="1.5" />
+                <rect x="40" y={hubTop} width={stack.w - 80} height={mobileHubH(p)} rx="12" class="fill-navy-600 stroke-gold-400" stroke-width="1.5" />
                 <text x={stack.w / 2} y={hubTop + 32} text-anchor="middle" class="fill-cream text-[20px] font-display font-semibold">{p.hub.title}</text>
-                <text x={stack.w / 2} y={hubTop + 56} text-anchor="middle" class="fill-gold-300 text-[12px]">{p.hub.sub}</text>
+                {p.hub.replaces ? (
+                  p.hub.replaces.map((item, ri) => (
+                    <>
+                      <rect x="52" y={hubTop + 48 + ri * 34} width={stack.w - 104} height="28" rx="7" class="fill-navy-700 stroke-gold-400" stroke-opacity="0.4" />
+                      <text x={stack.w / 2} y={hubTop + 66 + ri * 34} text-anchor="middle" class="fill-gold-300 text-[12px]">{item}</text>
+                    </>
+                  ))
+                ) : (
+                  <text x={stack.w / 2} y={hubTop + 56} text-anchor="middle" class="fill-gold-300 text-[12px]">{p.hub.sub}</text>
+                )}
 
-                <line x1={stack.w / 2} y1={hubTop + 82} x2={stack.w / 2} y2={outcomeTop - 2} class="stroke-gold-400" stroke-width="1.5" marker-end={`url(#why-arrow-gold-m-${p.id})`} />
-                <text x={stack.w / 2 + 12} y={hubTop + 104} class="fill-gold-400 text-[11px] tracking-[0.2em] uppercase">What you read</text>
+                <line x1={stack.w / 2} y1={hubTop + mobileHubH(p) + 2} x2={stack.w / 2} y2={hubTop + mobileHubH(p) + 38} class="stroke-gold-400" stroke-width="1.5" marker-end={`url(#why-arrow-gold-m-${p.id})`} />
+                <text x={stack.w / 2 + 12} y={hubTop + mobileHubH(p) + 24} class="fill-gold-400 text-[11px] tracking-[0.2em] uppercase">What you read</text>
 
-                <rect x="40" y={outcomeTop} width={stack.w - 80} height="80" rx="12" class="fill-navy-700 stroke-gold-400" stroke-opacity="0.6" />
-                <text x={stack.w / 2} y={outcomeTop + 32} text-anchor="middle" class="fill-cream text-[18px] font-display font-semibold">{p.outcome.title}</text>
-                <text x={stack.w / 2} y={outcomeTop + 56} text-anchor="middle" class="fill-muted text-[12px]">{p.outcome.sub}</text>
+                <rect x="40" y={hubTop + mobileHubH(p) + 40} width={stack.w - 80} height="80" rx="12" class="fill-navy-700 stroke-gold-400" stroke-opacity="0.6" />
+                <text x={stack.w / 2} y={hubTop + mobileHubH(p) + 72} text-anchor="middle" class="fill-cream text-[18px] font-display font-semibold">{p.outcome.title}</text>
+                <text x={stack.w / 2} y={hubTop + mobileHubH(p) + 96} text-anchor="middle" class="fill-muted text-[12px]">{p.outcome.sub}</text>
               </svg>
             </div>
 
