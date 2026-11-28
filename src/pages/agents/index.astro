@@ -9,6 +9,8 @@ import AgentLoop from '../../components/agent-loop.astro';
 import AgentReach from '../../components/agent-reach.astro';
 import GuideToc from '../../components/guide-toc.astro';
 import GuideVideo from '../../components/guide-video.astro';
+import ProseStyles from '../../components/prose-styles.astro';
+import CopyCode from '../../components/copy-code.astro';
 import videoPosterEn from '../../assets/images/video-agents-en.webp';
 import videoPosterHi from '../../assets/images/video-agents-hi.webp';
 import { groupByTask } from '../../domain/recipe';
@@ -16,6 +18,9 @@ import { groupByTask } from '../../domain/recipe';
 const SIGNUP_URL = 'https://go.marginapp.in';
 const TOKENS_URL = 'https://go.marginapp.in/settings';
 const LLMS_URL = 'https://go.marginapp.in/llms.txt';
+const PLUGIN_VERSION = '0.1.0';
+const PLUGIN_ZIP = `https://marginapp.in/plugin/margin-analyst-${PLUGIN_VERSION}.zip`;
+const PLUGIN_MARKETPLACE = 'https://marginapp.in/plugin/marketplace.json';
 
 const groups = groupByTask(await getCollection('recipe'));
 
@@ -30,6 +35,7 @@ const headings = [
   { depth: 2, slug: 'rules', text: 'The rules the recipes share' },
   { depth: 2, slug: 'scope', text: 'What a token can reach' },
   { depth: 2, slug: 'recipes', text: 'The recipes' },
+  { depth: 2, slug: 'plugin', text: 'The Margin Analyst plugin' },
   { depth: 2, slug: 'getting-started', text: 'Getting started' },
   { depth: 2, slug: 'trust', text: 'A word on trust' },
 ];
@@ -234,6 +240,44 @@ const rules = [
         </div>
       </section>
 
+      <section id="plugin" class="reveal mb-16 scroll-mt-28">
+        <h2 class="font-display text-3xl font-light text-cream mb-4 gold-line">
+          The Margin Analyst plugin
+        </h2>
+        <p class="text-muted leading-relaxed max-w-2xl mb-4">
+          If you would sooner start from working skills than write your own, Margin Analyst packages
+          them as a plugin for Claude Code and Codex. It builds, reviews and rolls forward your DCF
+          valuations, reads each quarter's results against them, and keeps Zerodha holdings, trades,
+          ledger and dividends in step with Margin. Every skill follows the rules above, and every
+          script ships as plain text you can read before you install it.
+        </p>
+        <div class="prose-margin max-w-2xl">
+          <p class="text-muted leading-relaxed">In Claude Code:</p>
+          <pre><code>/plugin marketplace add {PLUGIN_MARKETPLACE}
+/plugin install margin-analyst@margin</code></pre>
+          <p class="text-muted leading-relaxed">In Codex:</p>
+          <pre><code>curl -fLO {PLUGIN_ZIP}
+unzip margin-analyst-{PLUGIN_VERSION}.zip
+cd margin-analyst && make install-codex</code></pre>
+        </div>
+        <p class="text-muted leading-relaxed max-w-2xl mb-4">
+          The skills read your API token from <code class="text-gold-300">~/.margin/token</code>, so
+          create one first as the next section describes. The Kite skills take your Kite Connect API
+          key from Settings, Agent Configurations in Margin, and you choose whether its secret sits
+          there too or only on your machine. Your Kite password and each day's session never leave
+          your machine.
+        </p>
+        <a
+          href={PLUGIN_ZIP}
+          class="inline-flex items-center gap-2 text-sm font-medium text-gold-400 hover:text-gold-300 transition-colors group"
+        >
+          Download the plugin to read every skill
+          <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          </svg>
+        </a>
+      </section>
+
       <section id="getting-started" class="reveal mb-16 scroll-mt-28">
         <h2 class="font-display text-3xl font-light text-cream mb-6 gold-line">
           Getting started
@@ -287,3 +331,6 @@ const rules = [
 
   <Footer />
 </Layout>
+
+<ProseStyles />
+<CopyCode />
